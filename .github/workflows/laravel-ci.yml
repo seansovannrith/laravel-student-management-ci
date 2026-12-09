@@ -1,9 +1,9 @@
 name: Laravel CI
 on: [push, pull_request, workflow_dispatch]
 permissions:
- contents: read
+  contents: read
 jobs:
- laravel-tests:
+  laravel-tests:
   runs-on: ubuntu-latest
   timeout-minutes: 10
   env:
@@ -13,25 +13,29 @@ jobs:
     SESSION_DRIVER: array
     CACHE_STORE: array
     QUEUE_CONNECTION: sync
- steps:
-  - name: Checkout source
-    uses: actions/checkout@v6
-  - name: Install PHP and Composer
-    uses: shivammathur/setup-php@v2
-    with:
-      php-version: '8.3'
-      extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3
-      tools: composer:v2
-      coverage: none
-  - name: Install dependencies
-    run: composer install --no-interaction --prefer-dist
-  - name: Prepare environment and database
-    run: |
-      cp .env.example .env
-      cp .env.testing.example .env.testing
-      php artisan key:generate --env=testing
-      php artisan config:clear
-      touch database/ci.sqlite
-      php artisan migrate --force --env=testing
-  - name: Run Laravel tests
-    run: php artisan test
+  steps:
+    - name: Checkout source
+      uses: actions/checkout@v6
+
+    - name: Install PHP and Composer
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3
+        tools: composer:v2
+        coverage: none
+
+    - name: Install dependencies
+      run: composer install --no-interaction --prefer-dist
+
+    - name: Prepare environment and database
+      run: |
+        cp .env.example .env
+        cp .env.testing.example .env.testing
+        php artisan key:generate --env=testing
+        php artisan config:clear
+        touch database/ci.sqlite
+        php artisan migrate --force --env=testing
+
+    - name: Run Laravel tests
+      run: php artisan test
